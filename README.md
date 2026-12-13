@@ -178,6 +178,10 @@ TailWag Studio is an Electron, React and Three.js app. It also includes an exper
 
 To build from source: `npm install`, then `npm run electron:win` or `npm run electron:mac`. The first build downloads the 224 MB subject-finder model.
 
+## Privacy
+
+TailWag works on your own computer, with no accounts, tracking or analytics, and your photos are never uploaded. Details are in the [privacy policy](PRIVACY.md).
+
 ## Notices and license
 
 TailWag Studio is an independent project by BoxerDawg 3D. It is not affiliated with or endorsed by HueForge, Bambu Lab, Prusa or any filament maker, and their names belong to their owners. It includes the BiRefNet model and ONNX Runtime (both MIT). Full details are in [NOTICE.md](NOTICE.md), and catalog data sources are in [DATA_SOURCES.md](DATA_SOURCES.md).
