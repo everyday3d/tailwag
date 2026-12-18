@@ -1,6 +1,6 @@
 # TailWag Studio privacy policy
 
-Last updated: 13 December 2026
+Last updated: 18 December 2026
 
 This policy covers the TailWag Studio desktop app for Windows and macOS (published by BoxerDawg 3D, GitHub user `everyday3d`).
 
@@ -29,7 +29,7 @@ None of this is sent anywhere.
 
 ## Network connections
 
-TailWag itself connects to the network in two cases.
+TailWag itself makes one kind of network connection: the update check.
 
 ### Update check
 
@@ -37,16 +37,7 @@ When the app starts, at most once a day, it asks GitHub (`api.github.com`) for t
 
 This check is **on by default**. You can turn it off in the About window (click the version number).
 
-### Home Assistant (optional)
-
-If you choose to read your AMS slots from Home Assistant, you type in your Home Assistant address and a long-lived access token.
-
-- Nothing happens until you click the button to read the slots.
-- The token is sent only to the address you typed, to read Home Assistant's list of states. TailWag uses only the AMS tray entries and adds them to your filament library.
-- The token is **not saved**. It stays in memory until you close the app, and is never sent to BoxerDawg 3D or anyone else.
-- If your address starts with `http://`, the token travels **unencrypted** over your network. Use an `https://` address if you can.
-- You can cancel a token at any time in your Home Assistant profile.
-
+TailWag does not ask for, store or send passwords, access tokens or other login details.
 ### Links
 
 Buttons that open a web page (release notes, slicer downloads) open it in your browser, where that site's privacy policy applies.

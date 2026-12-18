@@ -176,25 +176,6 @@ app.whenReady().then(() => {
     return { canceled: false, filePath: result.filePath };
   });
 
-  ipcMain.handle('tailwag:fetch-ha-ams', async (_event, config: { haUrl: string; haToken: string }) => {
-    try {
-      const url = `${config.haUrl.replace(/\/+$/, '')}/api/states`;
-      const res = await fetch(url, {
-        headers: {
-          Authorization: `Bearer ${config.haToken}`,
-          'Content-Type': 'application/json',
-        },
-      });
-      if (!res.ok) {
-        return { ok: false, error: `HTTP ${res.status}` };
-      }
-      const states = await res.json();
-      return { ok: true, states };
-    } catch (err: any) {
-      return { ok: false, error: err?.message || 'Failed to connect to Home Assistant' };
-    }
-  });
-
   // Update check: read the public "latest release" JSON. Done here so the renderer needs no network access.
   ipcMain.handle('tailwag:check-update', async () => {
     const controller = new AbortController();

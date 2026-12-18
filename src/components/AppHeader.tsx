@@ -178,8 +178,8 @@ const ToolsMenu: React.FC<{ onTdCalibrator: () => void; onCalibrationPlate: () =
             <span className="text-small text-tw-ink-2">Print one plate, photograph it, and measure each filament's real colour and TD.</span>
           </button>
           <button role="menuitem" type="button" className={item} onClick={pick(onTdCalibrator)}>
-            <span className="text-body font-medium text-tw-ink">TD calibrator and AMS</span>
-            <span className="text-small text-tw-ink-2">Measure TD from a step wedge, and read AMS slots from Home Assistant.</span>
+            <span className="text-body font-medium text-tw-ink">TD calibrator</span>
+            <span className="text-small text-tw-ink-2">Print a step wedge, find the step where the line vanishes, and measure a filament's TD.</span>
           </button>
         </div>
       )}

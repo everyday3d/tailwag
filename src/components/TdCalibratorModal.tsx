@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Ruler, Download, Check, Wifi, PlusCircle } from 'lucide-react';
+import { Ruler, Download, Check, PlusCircle } from 'lucide-react';
 import { Button, Dialog, DialogSection, SliderRow, FOCUS_RING } from './ui';
 import { useTailWagStore } from '../store/useTailWagStore';
 import { generateTdCalibrationWedgeStl } from '../engine/cadMeshBuilder';
@@ -11,7 +11,7 @@ interface TdCalibratorModalProps {
 }
 
 export const TdCalibratorModal: React.FC<TdCalibratorModalProps> = ({ isOpen, onClose }) => {
-  const { addCustomSpoolToCatalog, syncAmsSpools } = useTailWagStore();
+  const { addCustomSpoolToCatalog } = useTailWagStore();
 
   const [brand, setBrand] = useState('Bambu Lab');
   const [name, setName] = useState('Custom Calibrated PLA');
@@ -19,12 +19,6 @@ export const TdCalibratorModal: React.FC<TdCalibratorModalProps> = ({ isOpen, on
   const [stepThicknessMm, setStepThicknessMm] = useState(0.16);
   const [opaqueStepNumber, setOpaqueStepNumber] = useState(14);
   const [savedToast, setSavedToast] = useState(false);
-
-  // Live Bambu Fleet Studio / Home Assistant AMS Sync State
-  const [haUrl, setHaUrl] = useState('http://homeassistant.local:8123');
-  const [haToken, setHaToken] = useState('');
-  const [syncStatus, setSyncStatus] = useState<{ ok: boolean; text: string } | null>(null);
-  const [syncing, setSyncing] = useState(false);
 
   if (!isOpen) return null;
 
@@ -58,59 +52,18 @@ export const TdCalibratorModal: React.FC<TdCalibratorModalProps> = ({ isOpen, on
     setTimeout(() => setSavedToast(false), 2500);
   };
 
-  // Reports exactly what happened: nothing is claimed as synced unless trays were read.
-  const handleSyncBambuFleetAms = async () => {
-    const desktopBridge = (window as any).tailwagDesktop;
-    if (!desktopBridge?.fetchHaAms) {
-      setSyncStatus({ ok: false, text: 'Reading AMS slots works in the TailWag desktop app only.' });
-      return;
-    }
-    if (!haToken.trim()) {
-      setSyncStatus({ ok: false, text: 'Enter a Home Assistant access token first.' });
-      return;
-    }
-    setSyncing(true);
-    setSyncStatus(null);
-    try {
-      const res = await desktopBridge.fetchHaAms({ haUrl, haToken });
-      if (!res.ok || !Array.isArray(res.states)) {
-        setSyncStatus({ ok: false, text: `Could not reach Home Assistant at ${haUrl} (${res.error || 'no response'}). Nothing was changed.` });
-        return;
-      }
-      const trayStates = res.states.filter((s: any) => s.entity_id?.includes('tray_') || s.entity_id?.includes('ams_'));
-      if (trayStates.length === 0) {
-        setSyncStatus({ ok: false, text: 'Connected, but no AMS trays were found. Check that the Bambu Fleet Studio integration is set up.' });
-        return;
-      }
-      const synced: FilamentSpool[] = trayStates.slice(0, 8).map((st: any, idx: number) => ({
-        id: `ha-ams-${idx}-${Date.now()}`,
-        brand: 'Bambu AMS Live',
-        name: st.attributes?.friendly_name || st.state || `AMS Tray ${idx + 1}`,
-        material: 'PLA',
-        hex: st.attributes?.color ? `#${String(st.attributes.color).replace('#', '').slice(0, 6)}` : '#FF6A13',
-        td: 3.5,
-        owned: true,
-        amsSlot: `AMS Live #${idx + 1}`,
-      }));
-      syncAmsSpools(synced);
-      setSyncStatus({ ok: true, text: `Added ${synced.length} AMS tray${synced.length === 1 ? '' : 's'} from ${haUrl}. Their TD is an estimate until you measure them.` });
-    } finally {
-      setSyncing(false);
-    }
-  };
-
   const fieldCls = `h-8 w-full px-2.5 rounded-control bg-tw-ground border border-tw-line text-body text-tw-ink ${FOCUS_RING}`;
 
   return (
     <Dialog
       open={isOpen}
       onClose={onClose}
-      size="lg"
+      size="md"
       icon={<Ruler className="w-5 h-5" />}
-      title="TD calibrator and AMS"
-      subtitle="Measure how see-through a filament is, or read your AMS slots from Home Assistant."
+      title="TD calibrator"
+      subtitle="Measure how see-through a filament is, and add it to your spools."
     >
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="flex flex-col gap-4">
         <DialogSection title="Measure a filament's TD">
           <p className="m-0 text-small text-tw-ink-2">
             Print the 16-step wedge on top of a black line. Find the first step where the black line has disappeared completely and set it below.
@@ -153,28 +106,6 @@ export const TdCalibratorModal: React.FC<TdCalibratorModalProps> = ({ isOpen, on
           </Button>
         </DialogSection>
 
-        <DialogSection title="Read AMS slots from Home Assistant">
-          <p className="m-0 text-small text-tw-ink-2">
-            For Bambu printers connected to Home Assistant with the Bambu Fleet Studio integration. Reads each tray's colour and slot and adds them to your spools.
-          </p>
-          <label className="flex flex-col gap-1 text-small text-tw-ink-2">
-            Home Assistant address
-            <input value={haUrl} onChange={(e) => setHaUrl(e.target.value)} placeholder="http://homeassistant.local:8123" className={`${fieldCls} font-mono`} />
-          </label>
-          <label className="flex flex-col gap-1 text-small text-tw-ink-2">
-            Long-lived access token
-            <input type="password" value={haToken} onChange={(e) => setHaToken(e.target.value)} autoComplete="off" className={`${fieldCls} font-mono`} />
-            <span className="text-micro text-tw-ink-3">Create one in Home Assistant under your profile, Security tab.</span>
-          </label>
-          <Button icon={<Wifi className="w-4 h-4" aria-hidden="true" />} onClick={handleSyncBambuFleetAms} disabled={syncing}>
-            {syncing ? 'Reading…' : 'Read AMS slots'}
-          </Button>
-          {syncStatus && (
-            <p role="status" className={`m-0 px-2.5 py-1.5 rounded-control border text-small ${syncStatus.ok ? 'bg-tw-ok/10 border-tw-ok/30 text-tw-ok' : 'bg-tw-warn/10 border-tw-warn/30 text-tw-warn'}`}>
-              {syncStatus.text}
-            </p>
-          )}
-        </DialogSection>
       </div>
     </Dialog>
   );

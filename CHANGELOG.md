@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-18
+
+A privacy release: TailWag no longer handles a Home Assistant access token.
+
+### Removed
+- **Reading AMS slots from Home Assistant**: the "Read AMS slots" section of the TD calibrator window is gone, along with the Home Assistant address and access token fields. It sent the token to a `http://` address on your network without encryption, and the Windows Package Manager (WinGet) rules require that sensitive details are never sent that way. TailWag now asks for no passwords or tokens at all. The TD calibrator itself (step wedge and measured TD) is unchanged, and spools already added by an earlier sync stay in your library. The window is now called **TD calibrator**.
+
+### Changed
+- **Privacy policy** updated: the update check is now the only network connection TailWag makes.
+
 ## [1.5.0] - 2026-10-22
 
 Share your spools with Paws and Pennies, the BoxerDawg 3D print-pricing app.

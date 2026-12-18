@@ -127,7 +127,6 @@ export interface TailWagState {
   updateSpool: (spoolId: string, patch: Partial<FilamentSpool>, opts?: { force?: boolean }) => void;
   removeMySpool: (spoolId: string) => void;
   toggleSpoolOwned: (spoolId: string) => void;
-  syncAmsSpools: (amsSpools: FilamentSpool[]) => void;
   importOwnedLibraryJson: (
     importedSpools: FilamentSpool[],
     mode?: 'replace' | 'merge',
@@ -864,17 +863,6 @@ export const useTailWagStore = create<TailWagState>((set, get) => ({
       const next = state.catalog.map((s) => (s.id === spoolId ? { ...s, owned: !s.owned } : s));
       saveStoreDataToStorage(next, state.importedLibraries);
       return { catalog: next };
-    }),
-  syncAmsSpools: (amsSpools) =>
-    set((state) => {
-      const merged = [...amsSpools];
-      for (const existing of state.catalog) {
-        if (!merged.some((m) => m.id === existing.id)) {
-          merged.push(existing);
-        }
-      }
-      saveStoreDataToStorage(merged, state.importedLibraries);
-      return { catalog: merged };
     }),
   importOwnedLibraryJson: (importedSpools, mode = 'replace', libraryMeta) =>
     set((state) => {
